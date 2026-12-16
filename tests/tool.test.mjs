@@ -4,6 +4,15 @@ import plugin from '../main.js';
 import {readFileSync} from 'node:fs';
 const manifest=JSON.parse(readFileSync(new URL('../manifest.json',import.meta.url)));
 
+test('upload audit MAN004: manifest declares engines',()=>{
+  assert.ok(Object.hasOwn(manifest,'engines'));
+});
+
+test('upload audit MAN014: engines.piDesktop is a non-empty string',()=>{
+  const range=manifest.engines?.piDesktop;
+  assert.ok(typeof range==='string' && range.trim().length>0);
+});
+
 test('registered read-only tool: recommendations, aliases, exact retrieval and teardown',async t=>{
   let tool,removed;
   globalThis.pi={agent:{registerTool(d){tool=d},unregisterTool(name){removed=name}}};

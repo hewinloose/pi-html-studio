@@ -1,10 +1,12 @@
-# PI HTML Studio 0.1.0
+# PI HTML Studio 0.1.1
 
 在 PI-Desktop 的当前会话中选模板、生成 HTML、预览和改稿。内置 HTML Anything（OpenMotion `legacy`）的 81 套设计规则，分为 13 类。安装后不需要源码、Node.js、Next.js 服务、其他 AI CLI 或单独的 API Key。
 
 ## 安装
 
-1. 在 PI-Desktop 插件页选择「从文件安装」，打开 `dist/local.html-studio-0.1.0.piplug`。或者选择「加载开发插件」，指向包含 `manifest.json` 的本目录。两种方式选一种，不要重复加载相同 ID。
+需要 PI-Desktop 0.24.0 或更高版本。
+
+1. 从 [GitHub Releases](https://github.com/hewinloose/pi-html-studio/releases/latest) 下载 `local.html-studio-0.1.1.piplug`，在 PI-Desktop 插件页选择「从文件安装」并打开该文件。开发时也可选择「加载开发插件」，指向包含 `manifest.json` 的本目录。两种方式选一种，不要重复加载相同 ID。
 2. 如果已有脚手架创建的开发实例，请先卸载该开发实例再装包，或重新加载开发目录。新增权限不能靠热重载生效。
 3. 阅读并确认两项高权限：`renderer.extension` 在主窗口添加输入框按钮，`agent.tool.register` 注册只读模板工具。渲染动作只声明 `composer.insertText`。插件本身不读取对话或草稿、不扫描项目、不联网、不直接调用模型、不代替用户发送。
 4. 在支持渲染器插槽的 PI-Desktop 本地 Agent 会话中查找输入框左侧工具栏的**叠层图标**，悬停提示「设计模板」。如果没有出现，请检查版本、项目激活范围和授权，确认不是远程会话或终端版 pi。
