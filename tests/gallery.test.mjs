@@ -31,7 +31,11 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   await button('幻灯片').click();assert.equal(await dialog.locator('img').count(),23);
   await field.fill('NOT_FOUND');await page.getByText('没有匹配的模板').waitFor();
   await field.fill('瑞士');await field.press('Enter');await button('使用模板').waitFor();
-  await page.keyboard.press('Escape');await field.waitFor();await page.keyboard.press('Escape');await closed();
+  await page.keyboard.press('Escape');await field.waitFor();
+  assert.equal(await field.evaluate(el=>document.activeElement===el),true);
+  await dialog.locator('img').first().click();await button('返回').click();
+  assert.equal(await field.evaluate(el=>document.activeElement===el),true);
+  await page.keyboard.press('Escape');await closed();
   await open();await page.evaluate(()=>document.querySelector('section').dataset.sessionPane='beta');await closed();
   assert.equal(await page.evaluate(()=>host.calls.length),0);
   await open();await field.fill('Swiss International');await dialog.locator('img').first().click();
