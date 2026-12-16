@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "local.html-studio",
+  "name": "PI HTML Studio",
+  "version": "0.1.0",
+  "description": "设计模板 · Browse 81 HTML templates, then generate and preview in the current PI conversation.",
+  "main": "main.js",
+  "renderer": "renderer/index.mjs",
+  "rendererActions": ["composer.insertText"],
+  "permissions": ["renderer.extension", "agent.tool.register"],
+  "activationEvents": ["onStartup"],
+  "contributes": {
+    "agentTools": [{
+      "name": "html_studio_templates",
+      "description": "PI HTML Studio 设计模板库：search 按用途、名称或标签查找 HTML 幻灯片、财报、海报、简历、网页、分镜等，get 按准确 ID 读取一套设计规则及保存预览指引。Read-only; search by keyword or get one HTML design template by ID. Does not create files.",
+      "risk": "low",
+      "planSafeActions": ["search", "get"],
+      "schema": {
+        "type": "object",
+        "required": ["action"],
+        "additionalProperties": false,
+        "properties": {
+          "action": {"type":"string", "enum":["search","get"]},
+          "query": {"type":"string", "maxLength":200, "description":"Short search terms separated by spaces. Empty returns recommendations."},
+          "id": {"type":"string", "description":"Exact template ID for get."}
+        }
+      }
+    }]
+  }
+}
