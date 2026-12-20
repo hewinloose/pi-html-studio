@@ -7,6 +7,7 @@ export const categories = {
   card:['卡片','Cards','社交 media'],
   dashboard:['仪表盘','Dashboards','看板 数据大屏'],
   data:['数据','Data','图表 分析'],
+  diagram:['工程图','Engineering diagrams','交互图 engineering diagram'],
   finance:['财务','Finance','财报 财务报表 金融'],
   prototype:['原型','Prototypes','网页 网站 web 落地页'],
   mobile:['移动端','Mobile','手机 app'],

@@ -1,8 +1,12 @@
 // Adapted from OpenMotion's SamplesGallery and TemplatePicker. See NOTICE.
-import catalog from '../templates/catalog.mjs';
+import imported from '../templates/catalog.mjs';
+import diagrams from '../templates/diagrams.mjs';
 import {categories,search} from '../templates/search.mjs';
-import examples from '../assets/sample-meta.mjs';
+import metadata from '../assets/sample-meta.mjs';
 import css from '../renderer/styles.mjs';
+
+const catalog=[...imported,...diagrams];
+const examples={...metadata,...Object.fromEntries(diagrams.map(item=>[item.id,item]))};
 
 const params=new URLSearchParams(location.search);
 const zh=params.get('lang')!=='en';
@@ -36,6 +40,7 @@ function dimensions(t){
   if(['deck-pitch','deck-magazine-web','frame-data-chart-nyt','frame-flowchart-sticky'].includes(t.id))return [1920,1080];
   if(['deck-course-module','deck-tech-sharing'].includes(t.id))return [1600,900];
   if(t.id==='card-twitter')return [1680,948];
+  if(t.category==='diagram')return [1440,810];
   if(t.category==='slides'||t.category==='video')return [1280,720];
   return [1440,900];
 }
@@ -123,7 +128,7 @@ async function insert(){
 function layout(){
   if(!selected||!preview.clientWidth)return;
   const [w,h]=dimensions(selected);
-  const fixed=selected.category==='slides'||selected.category==='video'||['card-twitter','info-funnel','poster-hero'].includes(selected.id);
+  const fixed=['slides','video','diagram'].includes(selected.category)||['card-twitter','info-funnel','poster-hero'].includes(selected.id);
   const fit=Math.min(preview.clientWidth/w,fixed?preview.clientHeight/h:Infinity);
   scale=zoom??fit;
   size(preview.firstChild,w,fixed?h:Math.ceil(preview.clientHeight/scale),scale);

@@ -30,6 +30,11 @@ test('/html opens the gallery, pastes one draft into the CLI and stops on shutdo
   assert.equal(tool.name,'html_studio_templates');
   const result=await tool.execute('call',{action:'get',id:'deck-swiss-international'});
   assert.match(result.content[0].text,/Klein Blue/);
-  await handler('',ctx);await shutdown();
+  await handler('',ctx);await page.goto(url);
+  await input.fill('审批流程图');await input.press('Enter');
+  await page.locator('.hs-primary').click();await page.getByRole('status').waitFor();
+  assert.equal(pasted.length,2);
+  assert.match(pasted[1],/\bhtml_studio_templates .*diagram-workflow/);
+  await shutdown();
   await assert.rejects(fetch(url));
 });

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><title>工程图</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#172943;--muted:#536784;--line:#d6e0ed;--soft:color-mix(in srgb,var(--accent) 9%,white);margin:0 auto;width:1440px;padding:0 36px;background:#f5f8fc;color:var(--ink);font:16px/1.5 'Segoe UI','Microsoft YaHei',sans-serif}
+header,section,footer,nav,.row{display:flex;align-items:center;gap:12px}
+header{height:64px;border-bottom:1px solid var(--line);font:bold 15px Consolas,monospace;letter-spacing:1.8px;color:var(--muted)}
+header svg{background:var(--accent);border-radius:8px;padding:5px}header b{color:var(--ink)}header small{margin-left:auto;font:15px 'Microsoft YaHei',sans-serif;letter-spacing:1px}
+section{height:106px;justify-content:space-between}h1,h2,p{margin:0}h1{font-size:33px;letter-spacing:1px}section p{color:var(--muted);margin-top:3px;font-size:17px}
+button{font:600 16px/1.35 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--ink);border-radius:8px;border:1px solid var(--line);padding:10px 17px;background:white;cursor:pointer}
+button:hover:not(:disabled),button:focus-visible{color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--soft);opacity:1}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--accent);color:white;border-color:var(--accent)}
+nav{gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:white}nav button{border-color:transparent}
+main{display:grid;grid-template-columns:1026px 322px;gap:20px;height:582px}
+article,aside{border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 20px #203d6d09;background:white;overflow:auto}
+article{position:relative;background:radial-gradient(#d9e2ef 1px,transparent 1.2px) 0 0/18px 18px,white}
+#lines{position:absolute;inset:0;pointer-events:none}#nodes>*{position:absolute;transform:translate(-50%,-50%);line-height:1.35;white-space:nowrap}
+.node{width:170px;height:78px;padding:6px 8px;font-size:19px;box-shadow:0 4px 0 #e6edf7;border:1.5px solid #acbdd5;border-radius:12px}
+.node small{display:block;font:14px/1.6 Consolas,'Microsoft YaHei',sans-serif;color:var(--muted);margin-top:3px}.node[aria-pressed=true] small{color:#fff}
+.node.lit,.lit{border-color:var(--accent);color:var(--accent);background:var(--soft)}.dim{opacity:.42}.end{border-radius:44px;border:4px double currentColor}
+aside{padding:24px;border-top:5px solid var(--accent)}aside small,footer b{color:var(--accent);font:700 15px Consolas,'Microsoft YaHei',monospace;letter-spacing:1px}h2{margin:10px 0;font-size:24px;line-height:1.35}
+aside p{line-height:1.7;color:var(--muted);overflow-wrap:anywhere}h3{font-size:15px;letter-spacing:1px;margin:20px 0 12px;padding-top:17px;border-top:1px solid var(--line)}
+.line{font-size:16px;margin:8px 0;display:flex;align-items:baseline;gap:10px}.line b{font:600 15px Consolas,monospace;color:var(--accent)}
+.note{margin-top:18px;background:var(--soft);color:var(--accent);border-radius:9px;padding:12px 14px;font-weight:600;line-height:1.6}
+footer{height:58px;color:var(--muted);font-size:15px}footer span:last-child{margin-left:auto;font:14px Consolas,monospace;letter-spacing:1px}
+</style>
+</head>
+<body>
+<header><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 7 12 2 21 7 12 12Z M3 12 12 17 21 12 M3 17 12 22 21 17"/></svg><b>PI / ENGINEERING</b>　/　<span id="type"></span><small>示例数据</small><button aria-label="重置" id="reset">↺　重置</button></header>
+<section><div><h1></h1><p></p></div><nav aria-label="视图"></nav></section>
+<main>
+<article aria-label="交互画布"><svg id="lines" width="1024" height="580" aria-hidden="true"></svg><div id="nodes"></div></article>
+<aside aria-live="polite"></aside>
+</main>
+<footer><b>图例</b><span></span><span></span></footer>
+<script>
+'use strict';
+const $=q=>document.querySelector(q);
+const lines=$('#lines'),nodes=$('#nodes'),panel=$('aside'),menu=$('nav');
+const pad=n=>String(n).padStart(2,'0');
+const list=rows=>rows.map((s,i)=>`<div class="line"><b>${pad(i+1)}</b>${s}</div>`).join('');
+function setup(code,title,hint,accent,legend,reset){
+  document.body.style.setProperty('--accent',accent);
+  $('#type').textContent=code;
+  document.title=$('h1').textContent=title;
+  $('section p').textContent=hint;
+  $('footer span').textContent=legend;
+  $('footer span:last-child').textContent=code+'   /   16:9';
+  $('#reset').onclick=reset;
+  reset();
+}
+// Render only bundled example data. Keep keyboard focus on the same control after a redraw.
+function render(draw){
+  const active=document.activeElement.getAttribute('aria-label');
+  for(const el of [nodes,lines,menu,panel])el.replaceChildren();
+  draw();
+  if(active)document.querySelector(`button[aria-label="${CSS.escape(active)}"]:enabled`)?.focus({preventScroll:true});
+}
+function control(parent,label,click,pressed,content=label){
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',label);
+  if(pressed!==undefined)b.setAttribute('aria-pressed',pressed);
+  b.innerHTML=content;b.onclick=click;parent.append(b);return b;
+}
+function views(labels,current,change){labels.forEach((s,i)=>control(menu,s,()=>change(i),current===i))}
+function stepper(i,total,go,prev='上一步',next='下一步'){
+  control(menu,prev,()=>go(i-1)).disabled=i===0;
+  const count=document.createElement('b');count.textContent=`${pad(i+1)} / ${pad(total)}`;count.style.padding='0 10px';menu.append(count);
+  control(menu,next,()=>go(i+1)).disabled=i===total-1;
+}
+function point(x,y,label,click,pressed,content=label,style=''){
+  const b=control(nodes,label,click,pressed,content);
+  b.style.cssText=`left:${x}px;top:${y}px;${style}`;return b;
+}
+function card([x,y,label,sub],click,pressed,cls=''){
+  const b=point(x,y,label,click,pressed,`${label}<small>${sub}</small>`);
+  b.className='node '+cls;return b;
+}
+function svg(markup){lines.insertAdjacentHTML('beforeend',markup)}
+function text(x,y,value,color='#506784',size=16){
+  svg(`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="600" text-anchor="middle" dominant-baseline="central" stroke="white" stroke-width="6" paint-order="stroke">${value}</text>`);
+}
+function arrow(d,label,x,y,lit=false,dashed=false,color=lit?'var(--accent)':'#8196b1'){
+  const id='tip'+lines.childElementCount;
+  svg(`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="${color}" d="M0 0L10 5L0 10Z"/></marker></defs><path d="${d}" stroke="${color}" fill="none" stroke-width="${lit?3.5:2.4}" stroke-linejoin="round" stroke-dasharray="${dashed?'7 5':'none'}" marker-end="url(#${id})"/>`);
+  if(label)text(x,y,label,lit?color:'#506784');
+}
+/*DIAGRAM*/
+</script>
+</body></html>

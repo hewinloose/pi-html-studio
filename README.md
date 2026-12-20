@@ -1,11 +1,11 @@
-# PI HTML Studio 0.3.0
+# PI HTML Studio 0.4.0
 
-PI-Desktop 与 Pi CLI 共用一套本机浏览器图库。内置 HTML Anything（OpenMotion `legacy`）的 81 套设计规则和可预览的 HTML 示例，覆盖 13 个分类。无需另外启动 Web 服务或安装前端依赖。
+PI-Desktop 与 Pi CLI 共用一套本机浏览器图库，包含 86 套模板、14 个分类。保留 HTML Anything（OpenMotion `legacy`）的 81 套模板，另有 5 套本地交互工程图。无需另外启动 Web 服务或安装前端依赖。
 
 ## PI-Desktop
 
-1. 在 PI-Desktop 0.24.0 或更高版本的插件页，从文件安装 `dist/local.html-studio-0.3.0.piplug`，或加载包含 `manifest.json` 的开发目录。两者选其一。
-2. **从内嵌图库旧版升级请重新加载目录或安装新版并授权**，热重载不能授予新增的 `shell.openExternal`（调用系统默认浏览器）。另有 `renderer.extension`（输入框按钮及回填）和 `agent.tool.register`（只读模板工具）。0.3.0 相比 0.2.0 没有新增权限。
+1. 在 PI-Desktop 0.24.0 或更高版本的插件页，从文件安装 `dist/local.html-studio-0.4.0.piplug`，或加载包含 `manifest.json` 的开发目录。两者选其一。
+2. **从内嵌图库旧版升级请重新加载目录或安装新版并授权**，热重载不能授予新增的 `shell.openExternal`（调用系统默认浏览器）。另有 `renderer.extension`（输入框按钮及回填）和 `agent.tool.register`（只读模板工具）。0.4.0 相比 0.3.0 没有新增权限。
 3. 在本地 Agent 会话点击输入框左侧的**叠层图标**「设计模板」。浏览器页面沿用启动时的 Desktop 语言和深浅主题，不再显示内嵌图库弹窗。
 
 ## Pi CLI
@@ -27,6 +27,20 @@ pi install .         # 或持久安装本目录；之后重新启动 pi
 - 每次打开只允许成功回填一次。图库仅监听本机 `127.0.0.1` 的随机端口，使用随机路径，20 分钟后失效。切换会话、卸载或重新打开会使旧页面无法继续回填；此时请从目标会话重新打开。插件只提供图库资源，浏览器提交模板 ID，不读取对话、草稿或项目文件。
 - Agent 根据规则制作单文件 HTML，默认保存至 `html-studio/`，遇同名文件加序号。Desktop 可调用 `BrowserPreview` 预览成品；CLI 提供文件路径。之后可以继续要求修改原文件。
 
+## 交互式工程图
+
+选择类型「工程图」或搜索 `Archify`，打开卡片后直接操作图内按钮。图中使用示例数据；「使用模板」回填的是模板 ID，不会带入当前预览步骤。请在发送前补充自己的组件、规则或事件记录。
+
+| 模板 | 示例与交互 |
+| --- | --- |
+| 系统架构图 `diagram-architecture` | 点选订单平台组件，查看直接连接、所有上游或下游。 |
+| 时序图 `diagram-sequence` | 对比缓存命中与回源，单步查看消息或聚焦参与者。 |
+| 审批流程图 `diagram-workflow` | 切换小额直批、大额会签、退回补正和驳回案例，查看经办人与路径。 |
+| 状态生命周期图 `diagram-lifecycle` | 触发工单事件，模拟补充材料、重新打开和关闭；点选状态只查看定义。 |
+| 工程时间线 `diagram-timeline` | 按发布、监控或处置筛选故障记录，查看来源和时间间隔。 |
+
+交互设计参考 [Archify](https://github.com/tt-a1i/archify)，示例与生成规则为本地独立实现，无需安装 Archify，不包含其编辑器或导出工具。
+
 ## 使用边界
 
 图库和预览离线运行，不调用模型。80 套示例改编自上游 HTML；FlowAI 团队仪表盘因上游缺少被引用的页面，按模板规则制作了标注为「本地适配示例」的交互页面。示例在隔离的 iframe 内渲染，允许本地脚本展示图表和动效，不授予同源权限。使用本机可用字体，统一幻灯片翻页，示例内外链禁用；卡片的来源链接可主动在新标签打开。示例页数和交互仅作风格参考。
@@ -47,6 +61,8 @@ $env:OPENMOTION_DIR = 'D:\code\openmotion'
 npm run examples  # 仅更新 HTML 示例、画廊元数据和第三方声明
 # npm run refresh  # 全量导入规则和示例，并重建旧版截图
 ```
+
+`import` 和 `examples` 只处理 OpenMotion 的 81 套模板。`templates/diagrams.js` 单独维护 5 套本地规则和元数据，图库按 ID 将 `gallery/diagrams/` 下的画布与对应脚本组合成自包含 HTML。刷新上游资源不会覆盖本地工程图。
 
 `examples` 通过 Git 读取固定提交并校验每份示例的 SHA-256，编译 Tailwind、内联 Chart.js、移除远程资源，生成 `assets/examples.json`、`assets/sample-meta.mjs` 和 `assets/THIRD-PARTY-NOTICES.txt`。图库不再读取旧版截图。测试在模拟宿主和真实 Chrome 中运行，不调用模型；不等同于在真实 PI 实例中安装、授权和生成。
 
