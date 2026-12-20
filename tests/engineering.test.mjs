@@ -75,6 +75,10 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await page.getByRole('searchbox').fill('源码');
   assert.equal(await page.locator('article').count(),3);
   const query=page.getByRole('searchbox');
+  await query.fill('Archify');await button(page,'流程图').click();
+  assert.equal(await page.locator('.hs-preview iframe').getAttribute('src'),'../preview/diagram-workflow');
+  await button(page,'返回').click();
+  assert.equal(await page.getByText('采购申请 · 审批流程图',{exact:true}).count(),1);
   const scenePicker=page.getByRole('group',{name:'示例场景'});
   for(const [title,primary,code,initial,source] of [
     ['时序图','系统交互','源码调用','sequence','source-sequence'],

@@ -16,8 +16,8 @@ const name=t=>txt(t.zh,t.en);
 // Presentation only: each scene keeps its own preview, search terms and insertion ID.
 const families=[
   {zh:'社交帖子卡',en:'Social Post Card',scenes:[
-    {id:'card-twitter',zh:'Twitter 分享卡',en:'Twitter card'},
-    {id:'social-x-post-card',zh:'X 帖子卡',en:'X post card'}]},
+    {id:'card-twitter',zh:'Twitter 分享卡',en:'Twitter card',alias:'Twitter'},
+    {id:'social-x-post-card',zh:'X 帖子卡',en:'X post card',alias:'X'}]},
   {zh:'文章',en:'Article',scenes:[
     {id:'article-magazine',zh:'杂志文章',en:'Magazine article'},
     {id:'blog-post',zh:'博客长文',en:'Blog post'}]},
@@ -44,7 +44,9 @@ function galleryCards(matches,query=''){
   for(const t of matches){
     const family=familyById.get(t.id);
     const key=family?.scenes[0].id??t.id;
-    if(!cards.has(key)||(!term&&t.id===key))cards.set(key,t);
+    // Broad diagram queries (e.g. Archify) keep the original business example.
+    const preferDefault=!term||t.category==='diagram';
+    if(!cards.has(key)||(preferDefault&&t.id===key&&cards.get(key)!==direct))cards.set(key,t);
   }
   return [...cards.values()];
 }
@@ -54,10 +56,10 @@ const $=selector=>document.querySelector(selector);
 const searchable=catalog.map(t=>{
   const {name,tagline,desc,credit}=examples[t.id];
   const family=familyById.get(t.id),scene=family?.scenes.find(s=>s.id===t.id);
-  const titles=[t.id,t.zh,t.en,name,scene?.zh,scene?.en];
+  const titles=[t.id,t.zh,t.en,name,scene?.zh,scene?.en,scene?.alias];
   if(family&&scene===family.scenes[0])titles.push(family.zh,family.en);
   return {...t,template:t,titles:titles.filter(Boolean).map(title=>title.toLowerCase()),
-    tags:[...t.tags,name,tagline,desc,credit,family?.zh,family?.en,scene?.zh,scene?.en]};
+    tags:[...t.tags,name,tagline,desc,credit,family?.zh,family?.en,scene?.zh,scene?.en,scene?.alias]};
 });
 const input=$('input'),format=$('select'),grid=$('.hs-grid'),library=$('.hs-library');
 const detail=$('.hs-detail'),header=$('.hs-head'),preview=$('.hs-preview'),footer=$('footer');
@@ -121,7 +123,7 @@ function card(t){
   nearby.observe(art);
   const family=familyById.get(t.id),label=name(family??t);
   const shot=node('div','shot',art,node('span','badge',`${m.emoji||''} ${label}`),node('span','aspect',t.aspect));
-  const title=family?label:zh&&m.name?m.name:name(t);
+  const title=family&&t.category!=='diagram'?label:zh&&m.name?m.name:name(t);
   const summary=node('div','summary',node('strong','',title));
   if(m.adapted)summary.append(node('b','tagline',txt('本地适配示例','Local adaptation')));
   else if(zh&&m.tagline)summary.append(node('b','tagline',m.tagline));
