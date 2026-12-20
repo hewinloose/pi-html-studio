@@ -68,7 +68,31 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   const button=(root,name)=>root.getByRole('button',{name,exact:true});
   await button(page,'工程 / 开发').click();
   await page.getByRole('combobox').selectOption({label:'工程图'});
-  assert.equal(await page.locator('article').count(),8);
+  assert.equal(await page.locator('article').count(),5);
+  assert.equal(await page.getByText('5 / 86',{exact:true}).count(),1);
+  const families=['系统架构图','时序图','流程图','状态机图','工程时间线','状态机图','时序图','流程图'];
+  for(const title of new Set(families))assert.equal(await button(page,title).count(),1,title);
+  await page.getByRole('searchbox').fill('源码');
+  assert.equal(await page.locator('article').count(),3);
+  const query=page.getByRole('searchbox');
+  const scenePicker=page.getByRole('group',{name:'示例场景'});
+  for(const [title,primary,code,initial,source] of [
+    ['时序图','系统交互','源码调用','sequence','source-sequence'],
+    ['流程图','业务审批','代码控制流','workflow','source-flow'],
+    ['状态机图','工单生命周期','代码状态机','lifecycle','source-fsm']
+  ]){
+    await query.fill(title);assert.equal(await page.locator('article').count(),1);
+    await query.press('Enter');assert.equal(await scenePicker.count(),1);
+    const current=()=>page.locator('.hs-preview iframe').getAttribute('src');
+    assert.equal(await current(),'../preview/diagram-'+initial);
+    await button(page,'原始尺寸').click();
+    await button(scenePicker,code).press('Enter');
+    assert.equal(await button(scenePicker,code).getAttribute('aria-pressed'),'true');
+    assert.equal(await current(),'../preview/diagram-'+source);
+    assert.equal(await page.locator('.hs-zoom').innerText(),'100%');
+    await button(scenePicker,primary).click();assert.equal(await current(),'../preview/diagram-'+initial);
+    await button(page,'返回').click();assert.equal(await query.inputValue(),title);
+  }
   const frame=page.frameLocator('.hs-preview iframe');
   const pick=name=>button(frame,name);
   const info=()=>frame.locator('aside').innerText();
@@ -76,12 +100,14 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
     if(i)await button(page,'返回').click();
     const [,zh,en]=diagrams[i];
     await page.getByRole('searchbox').fill(en);
-    await button(page,zh).click();
+    await button(page,families[i]).click();
+    assert.equal(await page.locator('.hs-preview iframe').getAttribute('src'),'../preview/diagram-'+diagrams[i][0]);
     await button(page,'原始尺寸').click();
     await frame.locator('aside h2').waitFor();
     assert.equal(await frame.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight),true,zh);
   }
   await open(0);
+  assert.equal(await scenePicker.count(),0);
   await pick('订单服务').click();await pick('下游').press('Enter');
   assert.match(await info(),/通知服务/);assert.doesNotMatch(await info(),/API 网关/);
   await pick('上游').click();assert.match(await info(),/Web 客户端/);assert.doesNotMatch(await info(),/通知服务/);

@@ -12,11 +12,36 @@ const params=new URLSearchParams(location.search);
 const zh=params.get('lang')!=='en';
 const txt=(cn,en)=>zh?cn:en;
 const name=t=>txt(t.zh,t.en);
+// Presentation only: each scene keeps its own preview, search terms and insertion ID.
+const families=[
+  {zh:'时序图',en:'Sequence Diagram',scenes:[
+    {id:'diagram-sequence',zh:'系统交互',en:'System calls'},
+    {id:'diagram-source-sequence',zh:'源码调用',en:'Code calls'}]},
+  {zh:'流程图',en:'Flowchart',scenes:[
+    {id:'diagram-workflow',zh:'业务审批',en:'Approval'},
+    {id:'diagram-source-flow',zh:'代码控制流',en:'Control flow'}]},
+  {zh:'状态机图',en:'State Machine',scenes:[
+    {id:'diagram-lifecycle',zh:'工单生命周期',en:'Ticket lifecycle'},
+    {id:'diagram-source-fsm',zh:'代码状态机',en:'Code states'}]}
+];
+const familyById=new Map(families.flatMap(f=>f.scenes.map(s=>[s.id,f])));
+function galleryCards(matches){
+  const cards=new Map();
+  for(const t of matches){
+    const family=familyById.get(t.id);
+    const key=family?.scenes[0].id??t.id;
+    // Prefer the default example only when it also matched this query.
+    if(!cards.has(key)||t.id===key)cards.set(key,t);
+  }
+  return [...cards.values()];
+}
+const cardCount=galleryCards(catalog).length;
 const scenarios={all:['✨','全部','All'],featured:['★','推荐','Featured'],marketing:['📣','营销 / 内容','Marketing'],design:['🎨','设计 / 探索','Design'],product:['📦','产品','Product'],engineering:['🛠️','工程 / 开发','Engineering'],operations:['📋','运营 / 协作','Operations'],creator:['✍️','创作者','Creator'],finance:['📊','财务 / 数据','Finance'],education:['📚','教育 / 学习','Education'],personal:['🌿','个人 / 生活','Personal'],hr:['👋','HR / 入职','HR'],sales:['🤝','销售','Sales'],video:['🎬','视频','Video']};
 const $=selector=>document.querySelector(selector);
 const searchable=catalog.map(t=>{
   const {name,tagline,desc,credit}=examples[t.id];
-  return {...t,template:t,tags:[...t.tags,name,tagline,desc,credit]};
+  const family=familyById.get(t.id),scene=family?.scenes.find(s=>s.id===t.id);
+  return {...t,template:t,tags:[...t.tags,name,tagline,desc,credit,family?.zh,family?.en,scene?.zh,scene?.en]};
 });
 const input=$('input'),format=$('select'),grid=$('.hs-grid'),library=$('.hs-library');
 const detail=$('.hs-detail'),header=$('.hs-head'),preview=$('.hs-preview'),footer=$('footer');
@@ -78,7 +103,8 @@ const nearby=new IntersectionObserver(entries=>{
 function card(t){
   const m=examples[t.id],art=node('div','art');art.sample=t;
   nearby.observe(art);
-  const shot=node('div','shot',art,node('span','badge',`${m.emoji||''} ${name(t)}`),node('span','aspect',t.aspect));
+  const family=familyById.get(t.id),label=name(family??t);
+  const shot=node('div','shot',art,node('span','badge',`${m.emoji||''} ${label}`),node('span','aspect',t.aspect));
   const title=zh&&m.name?m.name:name(t);
   const summary=node('div','summary',node('strong','',title));
   if(m.adapted)summary.append(node('b','tagline',txt('本地适配示例','Local adaptation')));
@@ -88,8 +114,9 @@ function card(t){
     const link=node('a','credit',`↗ ${m.credit}`);link.href=m.reference;link.target='_blank';link.rel='noopener noreferrer';
     summary.append(link);
   }
-  const open=button(name(t),()=>view(t),txt('预览示例  ↗','Preview  ↗'),'open');
-  summary.append(node('div','actions',node('small','',scenarios[t.scenario][zh?1:2]),open));
+  const open=button(label,()=>view(t),txt('预览示例  ↗','Preview  ↗'),'open');
+  const caption=family?node('span','scene-caption',family.scenes.map(name).join('  /  ')):node('small','',scenarios[t.scenario][zh?1:2]);
+  summary.append(node('div','actions',caption,open));
   const el=node('article','card',shot,summary);
   el.onclick=e=>{if(!e.target.closest('a,button'))view(t)};
   return el;
@@ -97,8 +124,9 @@ function card(t){
 function filter(){
   nearby.disconnect();thumbs.disconnect();
   for(const el of $('nav').children)el.setAttribute('aria-pressed',el.dataset.id===group);
-  const matches=search(searchable,input.value,format.value).filter(t=>group==='all'||(group==='featured'?t.rank:t.scenario===group));
-  $('.hs-count').textContent=`${matches.length} / ${catalog.length}`;
+  const hits=search(searchable,input.value,format.value).filter(t=>group==='all'||(group==='featured'?t.rank:t.scenario===group));
+  const matches=galleryCards(hits);
+  $('.hs-count').textContent=`${matches.length} / ${cardCount}`;
   grid.replaceChildren(...matches.map(t=>card(t.template)));grid.scrollTop=0;
   if(!matches.length)grid.append(node('div','empty',node('strong','',txt('没有匹配的模板','No matches')),
     button(txt('查看全部','Show all'),()=>{group='all';format.value='all';input.value='';filter();input.focus()})));
@@ -111,7 +139,8 @@ function back(){
 async function insert(){
   if(pending||used)return;
   pending=true;
-  header.firstChild.disabled=true;
+  const navigation=[header.firstChild,...header.querySelectorAll('.hs-scenes button')];
+  for(const el of navigation)el.disabled=true;
   const action=$('.hs-primary');action.disabled=true;
   const message=footer.firstChild;
   message.removeAttribute('role');message.textContent=txt('正在插入…','Inserting…');
@@ -123,7 +152,7 @@ async function insert(){
   } catch {
     action.disabled=false;message.setAttribute('role','alert');
     message.textContent=txt('插入失败，请重试。如果会话已切换或页面过期，请从 PI 重新打开。','Could not insert. Retry or reopen the gallery from PI if the session changed or expired.');
-  } finally {pending=false;header.firstChild.disabled=false}
+  } finally {pending=false;for(const el of navigation)el.disabled=false}
 }
 function layout(){
   if(!selected||!preview.clientWidth)return;
@@ -151,8 +180,20 @@ window.addEventListener('message',e=>{
   controls.firstChild.disabled=page===0;controls.lastChild.disabled=page===total-1;
   controls.children[1].textContent=`${page+1} / ${total}`;
 });
+function scenePicker(family){
+  const picker=node('div','scenes');
+  picker.setAttribute('role','group');picker.setAttribute('aria-label',txt('示例场景','Example scene'));
+  for(const scene of family.scenes){
+    const el=button(name(scene),()=>{
+      if(!pending&&selected.id!==scene.id)showExample(examples[scene.id]);
+    });
+    el.dataset.id=scene.id;picker.append(el);
+  }
+  return picker;
+}
 function view(t){
-  selected=t;zoom=null;library.hidden=true;detail.hidden=false;
+  const family=familyById.get(t.id);
+  zoom=null;library.hidden=true;detail.hidden=false;
   const pages=node('div','page-controls',button(txt('上一页预览','Previous preview page'),()=>turn(-1),'←'),node('span'),button(txt('下一页预览','Next preview page'),()=>turn(1),'→'));
   pages.hidden=true;pages.setAttribute('aria-live','polite');
   const full=button(txt('全屏预览','Fullscreen'),async()=>{
@@ -160,16 +201,21 @@ function view(t){
     catch {full.textContent=txt('请按 F11','Press F11')}
   },'⛶');
   full.hidden=!document.fullscreenEnabled;
-  header.replaceChildren(button(txt('返回','Back'),back,txt('← 返回','← Back')),node('strong','title',name(t)),pages,
+  header.replaceChildren(button(txt('返回','Back'),back,txt('← 返回','← Back')),node('strong','title',name(family??t)),pages,
     node('div','tools',button(txt('缩小预览','Zoom out preview'),()=>resize(scale/1.25),'−','less'),node('span','zoom'),
     button(txt('放大预览','Zoom in preview'),()=>resize(scale*1.25),'+','more'),
     button(txt('原始尺寸','Actual size'),()=>resize(1),'1:1'),button(txt('适应窗口','Fit'),()=>resize(null)),full));
+  if(family)pages.before(scenePicker(family));
+  showExample(t);preview.focus();
+}
+function showExample(t){
+  selected=t;
+  for(const el of header.querySelectorAll('.hs-scenes button'))el.setAttribute('aria-pressed',el.dataset.id===t.id);
   preview.replaceChildren(node('div','canvas',frame(t)));layout();preview.scrollTo(0,0);
   const m=examples[t.id];
   footer.replaceChildren(node('span','',used?txt('请从 PI 重新打开图库以再次插入。','Reopen from PI to insert again.'):
     `${categories[t.category][zh?0:1]} · ${t.aspect}  —  ${zh?m.tagline||t.description:t.en}`));
   if(!used)footer.append(button(txt('使用模板','Use template'),insert,txt('使用模板  →','Use template  →'),'primary'));
-  preview.focus();
 }
 document.documentElement.lang=txt('zh-CN','en');
 document.head.append(node('style','',css));
