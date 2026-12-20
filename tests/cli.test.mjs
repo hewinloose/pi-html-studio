@@ -44,6 +44,18 @@ test('/html opens the gallery, pastes one draft into the CLI and stops on shutdo
   await page.locator('.hs-primary').click();await page.getByRole('status').waitFor();
   assert.equal(pasted.length,3);
   assert.match(pasted[2],/\bhtml_studio_templates .*diagram-source-flow/);
+  await handler('',ctx);await page.goto(url);
+  await input.fill('X 帖子卡');await input.press('Enter');
+  const preview=page.locator('.hs-detail iframe');
+  await scene('Twitter 分享卡').click();
+  assert.equal(await preview.getAttribute('width'),'1680');
+  assert.equal(await preview.getAttribute('height'),'948');
+  await scene('X 帖子卡').click();
+  assert.equal(await preview.getAttribute('width'),'1440');
+  assert.equal(await scene('X 帖子卡').getAttribute('aria-pressed'),'true');
+  await page.locator('.hs-primary').click();await page.getByRole('status').waitFor();
+  assert.equal(pasted.length,4);
+  assert.match(pasted[3],/\bhtml_studio_templates .*social-x-post-card/);
   await shutdown();
   await assert.rejects(fetch(url));
 });

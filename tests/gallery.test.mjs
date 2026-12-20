@@ -50,7 +50,7 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   await desktop.evaluate(()=>document.querySelector('main').removeAttribute('aria-busy'));
   await open(); await field.waitFor();
   const cards=dialog.locator('.hs-card');
-  assert.equal(await cards.count(),86);
+  assert.equal(await cards.count(),83);
   await dialog.locator('.hs-card iframe').first().waitFor();
   assert.ok(await cards.first().evaluate(el=>el.clientHeight>350&&el.querySelector('iframe').getBoundingClientRect().width>300));
   assert.ok(await dialog.locator('nav button').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)));
@@ -63,14 +63,43 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   assert.equal(await grid.evaluate(el=>el.scrollTop),scroll);
   await cards.nth(12).locator('iframe').waitFor();
   await field.fill('涌现的命名');assert.equal(await cards.count(),1);await field.fill('');
-  await button('营销 / 内容').click();assert.ok(await cards.count()<86);
+  await button('营销 / 内容').click();assert.ok(await cards.count()<83);
   await button('全部').click();
-  await page.getByRole('combobox').selectOption('slides');assert.equal(await cards.count(),23);
+  await page.getByRole('combobox').selectOption('slides');assert.equal(await cards.count(),22);
+  await page.getByRole('combobox').selectOption('all');
+  const detailImage=dialog.locator('.hs-detail iframe');
+  const group=page.getByRole('group',{name:'示例场景'});
+  for(const [title,scene,id] of [
+    ['社交帖子卡','Twitter 分享卡','card-twitter'],['社交帖子卡','X 帖子卡','social-x-post-card'],
+    ['文章','博客长文','blog-post'],['文章','杂志文章','article-magazine'],
+    ['演示稿','通用 Simple','deck-simple'],['演示稿','Keynote 风格','ppt-keynote']
+  ]){
+    await field.fill(scene);
+    assert.equal(await button(title).count(),1,scene);
+    assert.equal(await cards.first().locator('iframe').getAttribute('src'),'../preview/'+id,scene);
+    await field.press('Enter');
+    assert.equal(await group.getByRole('button',{name:scene,exact:true}).getAttribute('aria-pressed'),'true',scene);
+    assert.equal(await detailImage.getAttribute('src'),'../preview/'+id,scene);
+    assert.equal(await group.getByRole('button').count(),2,scene);
+    await button('返回').click();
+    await field.fill(id);await field.press('Enter');
+    assert.equal(await detailImage.getAttribute('src'),'../preview/'+id,id);
+    await button('返回').click();
+  }
+  await field.fill('deck-simple');await field.press('Enter');
+  const pageNumber=text=>page.locator('.hs-page-controls').getByText(text,{exact:true}).waitFor();
+  await pageNumber('1 / 6');await button('原始尺寸').click();
+  await button('下一页预览').click();await pageNumber('2 / 6');
+  await button('Keynote 风格').click();await pageNumber('1 / 7');
+  assert.equal(await dialog.locator('.hs-zoom').textContent(),'100%');
+  await button('下一页预览').click();await pageNumber('2 / 7');
+  await button('上一页预览').click();await pageNumber('1 / 7');
+  await button('通用 Simple').click();await pageNumber('1 / 6');
+  await button('返回').click();
   await field.fill('NOT_FOUND');await page.getByText('没有匹配的模板').waitFor();
   await field.fill('瑞士');await field.press('Enter');await button('使用模板').waitFor();
   assert.equal(await button('使用模板').isEnabled(),true);
   assert.equal(await desktop.evaluate(()=>host.calls.length),0);
-  const detailImage=dialog.locator('.hs-detail iframe');
   const frame=page.frameLocator('.hs-detail iframe');
   assert.equal(await detailImage.getAttribute('sandbox'),'allow-scripts');
   await frame.locator('.slide').first().waitFor();
@@ -135,6 +164,9 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   await button('使用模板').click();await page.getByRole('status').waitFor();
   await button('工单生命周期').click();assert.equal(await button('使用模板').count(),0);
   assert.match(await desktop.evaluate(()=>host.calls.at(-1).text),/plugin_local_html_studio_html_studio_templates .*diagram-source-fsm/);
+  await open();await field.fill('article-magazine');await field.press('Enter');
+  await button('博客长文').click();await button('使用模板').click();await page.getByRole('status').waitFor();
+  assert.match(await desktop.evaluate(()=>host.calls.at(-1).text),/plugin_local_html_studio_html_studio_templates .*blog-post/);
   await page.setViewportSize({width:420,height:650});
   await desktop.evaluate(()=>{document.documentElement.lang='en';document.documentElement.dataset.theme='dark'});
   await open('Design templates');await field.waitFor();

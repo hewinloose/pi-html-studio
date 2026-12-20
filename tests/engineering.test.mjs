@@ -69,7 +69,7 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await button(page,'工程 / 开发').click();
   await page.getByRole('combobox').selectOption({label:'工程图'});
   assert.equal(await page.locator('article').count(),5);
-  assert.equal(await page.getByText('5 / 86',{exact:true}).count(),1);
+  assert.equal(await page.getByText('5 / 83',{exact:true}).count(),1);
   const families=['系统架构图','时序图','流程图','状态机图','工程时间线','状态机图','时序图','流程图'];
   for(const title of new Set(families))assert.equal(await button(page,title).count(),1,title);
   await page.getByRole('searchbox').fill('源码');

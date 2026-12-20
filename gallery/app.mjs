@@ -6,6 +6,7 @@ import metadata from '../assets/sample-meta.mjs';
 import css from '../renderer/styles.mjs';
 
 const catalog=[...imported,...diagrams];
+const templateById=new Map(catalog.map(t=>[t.id,t]));
 const examples={...metadata,...Object.fromEntries(diagrams.map(item=>[item.id,item]))};
 
 const params=new URLSearchParams(location.search);
@@ -14,6 +15,15 @@ const txt=(cn,en)=>zh?cn:en;
 const name=t=>txt(t.zh,t.en);
 // Presentation only: each scene keeps its own preview, search terms and insertion ID.
 const families=[
+  {zh:'社交帖子卡',en:'Social Post Card',scenes:[
+    {id:'card-twitter',zh:'Twitter 分享卡',en:'Twitter card'},
+    {id:'social-x-post-card',zh:'X 帖子卡',en:'X post card'}]},
+  {zh:'文章',en:'Article',scenes:[
+    {id:'article-magazine',zh:'杂志文章',en:'Magazine article'},
+    {id:'blog-post',zh:'博客长文',en:'Blog post'}]},
+  {zh:'演示稿',en:'Presentation',scenes:[
+    {id:'deck-simple',zh:'通用 Simple',en:'Simple deck'},
+    {id:'ppt-keynote',zh:'Keynote 风格',en:'Keynote style'}]},
   {zh:'时序图',en:'Sequence Diagram',scenes:[
     {id:'diagram-sequence',zh:'系统交互',en:'System calls'},
     {id:'diagram-source-sequence',zh:'源码调用',en:'Code calls'}]},
@@ -25,13 +35,16 @@ const families=[
     {id:'diagram-source-fsm',zh:'代码状态机',en:'Code states'}]}
 ];
 const familyById=new Map(families.flatMap(f=>f.scenes.map(s=>[s.id,f])));
-function galleryCards(matches){
+function galleryCards(matches,query=''){
+  const term=query.trim().toLowerCase();
+  // Exact scene names outrank shared tags. Otherwise keep the search ranking.
+  const direct=term&&matches.find(t=>t.titles.includes(term));
+  if(direct)matches=[direct,...matches];
   const cards=new Map();
   for(const t of matches){
     const family=familyById.get(t.id);
     const key=family?.scenes[0].id??t.id;
-    // Prefer the default example only when it also matched this query.
-    if(!cards.has(key)||t.id===key)cards.set(key,t);
+    if(!cards.has(key)||(!term&&t.id===key))cards.set(key,t);
   }
   return [...cards.values()];
 }
@@ -41,7 +54,10 @@ const $=selector=>document.querySelector(selector);
 const searchable=catalog.map(t=>{
   const {name,tagline,desc,credit}=examples[t.id];
   const family=familyById.get(t.id),scene=family?.scenes.find(s=>s.id===t.id);
-  return {...t,template:t,tags:[...t.tags,name,tagline,desc,credit,family?.zh,family?.en,scene?.zh,scene?.en]};
+  const titles=[t.id,t.zh,t.en,name,scene?.zh,scene?.en];
+  if(family&&scene===family.scenes[0])titles.push(family.zh,family.en);
+  return {...t,template:t,titles:titles.filter(Boolean).map(title=>title.toLowerCase()),
+    tags:[...t.tags,name,tagline,desc,credit,family?.zh,family?.en,scene?.zh,scene?.en]};
 });
 const input=$('input'),format=$('select'),grid=$('.hs-grid'),library=$('.hs-library');
 const detail=$('.hs-detail'),header=$('.hs-head'),preview=$('.hs-preview'),footer=$('footer');
@@ -105,7 +121,7 @@ function card(t){
   nearby.observe(art);
   const family=familyById.get(t.id),label=name(family??t);
   const shot=node('div','shot',art,node('span','badge',`${m.emoji||''} ${label}`),node('span','aspect',t.aspect));
-  const title=zh&&m.name?m.name:name(t);
+  const title=family?label:zh&&m.name?m.name:name(t);
   const summary=node('div','summary',node('strong','',title));
   if(m.adapted)summary.append(node('b','tagline',txt('本地适配示例','Local adaptation')));
   else if(zh&&m.tagline)summary.append(node('b','tagline',m.tagline));
@@ -125,7 +141,7 @@ function filter(){
   nearby.disconnect();thumbs.disconnect();
   for(const el of $('nav').children)el.setAttribute('aria-pressed',el.dataset.id===group);
   const hits=search(searchable,input.value,format.value).filter(t=>group==='all'||(group==='featured'?t.rank:t.scenario===group));
-  const matches=galleryCards(hits);
+  const matches=galleryCards(hits,input.value);
   $('.hs-count').textContent=`${matches.length} / ${cardCount}`;
   grid.replaceChildren(...matches.map(t=>card(t.template)));grid.scrollTop=0;
   if(!matches.length)grid.append(node('div','empty',node('strong','',txt('没有匹配的模板','No matches')),
@@ -185,7 +201,7 @@ function scenePicker(family){
   picker.setAttribute('role','group');picker.setAttribute('aria-label',txt('示例场景','Example scene'));
   for(const scene of family.scenes){
     const el=button(name(scene),()=>{
-      if(!pending&&selected.id!==scene.id)showExample(examples[scene.id]);
+      if(!pending&&selected.id!==scene.id)showExample(templateById.get(scene.id));
     });
     el.dataset.id=scene.id;picker.append(el);
   }
@@ -210,6 +226,7 @@ function view(t){
 }
 function showExample(t){
   selected=t;
+  $('.hs-page-controls').hidden=true;
   for(const el of header.querySelectorAll('.hs-scenes button'))el.setAttribute('aria-pressed',el.dataset.id===t.id);
   preview.replaceChildren(node('div','canvas',frame(t)));layout();preview.scrollTo(0,0);
   const m=examples[t.id];
