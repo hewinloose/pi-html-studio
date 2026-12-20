@@ -1,28 +1,36 @@
-# PI HTML Studio 0.1.1
+# PI HTML Studio 0.2.0
 
-在 PI-Desktop 的当前会话中选模板、生成 HTML、预览和改稿。内置 HTML Anything（OpenMotion `legacy`）的 81 套设计规则，分为 13 类。安装后不需要源码、Node.js、Next.js 服务、其他 AI CLI 或单独的 API Key。
+PI-Desktop 与 Pi CLI 共用一套本机浏览器图库。内置 HTML Anything（OpenMotion `legacy`）的 81 套设计规则、13 个分类。无需另外启动 Web 服务或安装前端依赖。
 
-## 安装
+## PI-Desktop
 
-需要 PI-Desktop 0.24.0 或更高版本。
+1. 在 PI-Desktop 0.24.0 或更高版本的插件页，从文件安装 `dist/local.html-studio-0.2.0.piplug`，或加载包含 `manifest.json` 的开发目录。两者选其一。
+2. **升级旧版请重新加载目录或安装新版并授权**，热重载不能授予新增的 `shell.openExternal`（调用系统默认浏览器）。另有 `renderer.extension`（输入框按钮及回填）和 `agent.tool.register`（只读模板工具）。
+3. 在本地 Agent 会话点击输入框左侧的**叠层图标**「设计模板」。浏览器页面沿用启动时的 Desktop 语言和深浅主题，不再显示内嵌图库弹窗。
 
-1. 从 [GitHub Releases](https://github.com/hewinloose/pi-html-studio/releases/latest) 下载 `local.html-studio-0.1.1.piplug`，在 PI-Desktop 插件页选择「从文件安装」并打开该文件。开发时也可选择「加载开发插件」，指向包含 `manifest.json` 的本目录。两种方式选一种，不要重复加载相同 ID。
-2. 如果已有脚手架创建的开发实例，请先卸载该开发实例再装包，或重新加载开发目录。新增权限不能靠热重载生效。
-3. 阅读并确认两项高权限：`renderer.extension` 在主窗口添加输入框按钮，`agent.tool.register` 注册只读模板工具。渲染动作只声明 `composer.insertText`。插件本身不读取对话或草稿、不扫描项目、不联网、不直接调用模型、不代替用户发送。
-4. 在支持渲染器插槽的 PI-Desktop 本地 Agent 会话中查找输入框左侧工具栏的**叠层图标**，悬停提示「设计模板」。如果没有出现，请检查版本、项目激活范围和授权，确认不是远程会话或终端版 pi。
+## Pi CLI
 
-## 第一次使用
+在本机交互式 Pi CLI 中使用（已验证 1.10.0）。在项目目录运行以下命令之一：
 
-- 点击叠层图标，默认显示推荐。输入「瑞士 PPT」或 `Swiss`，点击卡片放大预览，再点「使用模板」。指令插入光标处；如果有选区，将按 PI 的规则替换选中文字。**不会自动发送**。
-- 添加季度总结文件，补充「做成 8 页演示稿，最后一页列出行动项」，确认后发送。也可直接说「用 HTML Studio 找一套财报模板」。
-- 当前 Agent 根据 `html_studio_templates` 返回的设计规则制作 HTML。新建时默认保存到项目的 `html-studio/` 下，遇到同名文件加序号；无项目时建议使用会话临时目录，会话删除前请另存。Agent 使用 `BrowserPreview` 打开成品。继续说「只改第 3 页，其他页不动」即可让 Agent 基于原文件改稿。
-- 支持 Tab / Shift+Tab 移动焦点，搜索框 Enter 预览第一项，Esc 返回或关闭。界面跟随 PI 的语言和深浅主题。切换会话时依据宿主可见面板、切换状态和侧栏标记关闭图库；如宿主版本改变这些界面标记，请关闭图库重新选择。
+```powershell
+pi -e .\cli.js       # 仅本次启动加载
+pi install .         # 或持久安装本目录；之后重新启动 pi
+```
+
+输入 `/html` 并回车。Windows、macOS、Linux 分别通过系统 URL 处理程序、`open`、`xdg-open` 打开默认浏览器。需有本地图形环境；安装 Desktop 包不会同时安装 CLI 扩展。
+
+## 使用模板
+
+- 进入推荐列表，输入「瑞士 PPT」或 `Swiss`。点击卡片或在搜索框按 Enter 预览第一项；可缩放，多页模板可用左右方向键翻页，Esc 返回列表。
+- 点击「使用模板」将指令插入启动图库的输入框，**不会自动发送**。Desktop 按宿主规则替换选区，CLI 使用编辑器粘贴。返回 PI，补充内容并确认后发送。例如：「做成 8 页季度总结，最后一页列出行动项」。
+- 每次打开只允许成功回填一次。图库仅监听本机 `127.0.0.1` 的随机端口，使用随机路径，20 分钟后失效。切换会话、卸载或重新打开会使旧页面无法继续回填；此时请从目标会话重新打开。插件只提供图库资源，浏览器提交模板 ID，不读取对话、草稿或项目文件。
+- Agent 根据规则制作单文件 HTML，默认保存至 `html-studio/`，遇同名文件加序号。Desktop 可调用 `BrowserPreview` 预览成品；CLI 提供文件路径。之后可以继续要求修改原文件。
 
 ## 使用边界
 
 图库离线运行，仅显示静态图片，不执行上游示例。此版本 77 张为本地渲染的截图，另 4 张标明「示意图」。示例仅作风格参考。模型生成、文件保存、预览和改稿由 PI 的 Agent 完成，取决于会话的工具权限、模型能力与额度，不保证完全离线。幻灯片是 HTML，视频类是 HTML 动态分镜，不导出 PPTX、PNG、MP4 或直接发布到社交平台。
 
-只读工具 `html_studio_templates` 支持 `search`（`query` 留空按推荐排序，最多六条摘要）和 `get`（精确 `id`）。在 PI 中的完整工具名为 `plugin_local_html_studio_html_studio_templates`。若提示工具不存在，请检查插件是否已启用、重新加载或开启新的本地会话。
+只读工具 `html_studio_templates` 支持 `search`（`query` 留空按推荐排序，最多六条摘要）和 `get`（精确 `id`）。Desktop 中的完整工具名为 `plugin_local_html_studio_html_studio_templates`，CLI 中直接使用 `html_studio_templates`。若提示工具不存在，请检查插件是否已启用、重新加载或开启新的本地会话。
 
 ## 开发、测试与打包
 

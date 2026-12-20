@@ -11,10 +11,13 @@ studio.onLoad({
     if(slot!=='composerControl'||positions.length!==1) throw Error('unexpected slot');
     root.render(h(component)); dispose.push(()=>root.unmount());
   }},
-  ui:{injectStyle(css){document.getElementById('toolbar').dataset.piPlugin='local.html-studio';const el=document.createElement('style');el.textContent=`@scope ([data-pi-plugin="local.html-studio"]) {${css}}`;document.head.append(el);dispose.push(()=>el.remove())},
-    openLayer(){const element=document.createElement('div');element.dataset.piLayer='';element.dataset.piPlugin='local.html-studio';document.body.append(element);
-      const close=()=>element.remove();dispose.push(close);return {element,close};}},
-  async dispatch(action,{text}){
+  ui:{injectStyle(css){document.getElementById('toolbar').dataset.piPlugin='local.html-studio';const el=document.createElement('style');el.textContent=`@scope ([data-pi-plugin="local.html-studio"]) {${css}}`;document.head.append(el);dispose.push(()=>el.remove())}},
+  async dispatch(action,{text,method,args}){
+    if(action==='plugin.call'){
+      const result=await window.rendererCall(method,args);
+      if(method==='openGallery')state.opened=true;
+      return result;
+    }
     state.calls.push({action,text});
     if(action!=='composer.insertText'||state.failure) throw Error('refused');
     state.draft=state.draft.replace('[style]',text);

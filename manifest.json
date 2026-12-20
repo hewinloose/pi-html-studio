@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "id": "local.html-studio",
   "name": "PI HTML Studio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "engines": { "piDesktop": ">=0.24.0" },
-  "description": "设计模板 · Browse 81 HTML templates, then generate and preview in the current PI conversation.",
+  "description": "在本机浏览器浏览 81 套设计模板，选中后将制作指令填回当前会话。",
   "main": "main.js",
   "renderer": "renderer/index.mjs",
-  "rendererActions": ["composer.insertText"],
-  "permissions": ["renderer.extension", "agent.tool.register"],
+  "rendererActions": ["plugin.call", "composer.insertText"],
+  "rendererCallMethods": ["openGallery", "takeSelection", "finishSelection", "closeGallery"],
+  "permissions": ["renderer.extension", "agent.tool.register", "shell.openExternal"],
   "activationEvents": ["onStartup"],
   "contributes": {
     "agentTools": [{
