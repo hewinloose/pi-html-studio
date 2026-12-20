@@ -115,6 +115,11 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await pick('全部').click();await pick('开始发布').click();assert.match(await info(),/10:00/);
   const activeLine=()=>frame.locator('aside button[aria-pressed=true]').innerText();
   await open(5);
+  await pick('cancel').press('Enter');assert.match(await activeLine(),/cancel: 'cancelled'/);
+  assert.equal(await pick('idle').getAttribute('aria-current'),'step');
+  assert.equal(await pick('cancelled').getAttribute('aria-pressed'),'true');
+  assert.match(await info(),/Object\.hasOwn\(rules\[state\], event\)/);
+  assert.equal(await frame.locator('aside').evaluate(el=>el.scrollHeight<=el.clientHeight),true);
   await pick('启动').click();assert.match(await activeLine(),/start: 'running'/);
   await pick('失败').click();
   assert.match(await info(),/running → failed/);
@@ -145,9 +150,12 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await pick('读取失败').click();assert.equal(await pick('parse(text)').count(),0);
   await pick('reject(Error)').click();assert.match(await activeLine(),/await readText/);
   assert.match(await info(),/throw new Error/);
+  await pick('下一步').click();assert.match(await activeLine(),/catch \(error\)/);
   await pick('解析失败').click();await pick('throw SyntaxError').click();
   assert.doesNotMatch(await info(),/throw new Error/);
   assert.match(await activeLine(),/JSON.parse/);
+  await frame.locator('aside button').filter({hasText:'catch (error)'}).click();
+  assert.equal(await pick('catch (error)').getAttribute('aria-pressed'),'true');
   await pick('下一步').click();assert.match(await activeLine(),/return defaults/);
   await open(7);
   const sourceRow=text=>frame.locator('aside button').filter({hasText:text});

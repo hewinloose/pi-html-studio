@@ -27,6 +27,7 @@ function trace(mode){
       mode===2?[3,1,6,'throw SyntaxError','字符串不完整，解析器同步抛错，进入 catch。',true]:
         [3,1,6,'data','解析成功，data = { theme: "dark" }。',true]);
   }
+  if(mode!==0)steps.push([1,1,8,'catch (error)',mode===1?'load 捕获 await 抛出的 Error，跳过解析。':'load 捕获 JSON.parse 同步抛出的 SyntaxError。']);
   steps.push(mode===0?[1,0,7,'resolve(data)','load 成功返回，config.theme = "dark"。',true]:
     [1,0,9,'resolve(defaults)','catch 已处理异常。load 正常返回默认配置，config.theme = "light"。',true]);
   return steps;
@@ -45,10 +46,11 @@ function draw(){
     text(x(i),50,actor,active?'var(--accent)':'#314865',18);
   });
   steps.forEach(([a,b,line,name,,reply],i)=>{
-    const y=153+i*75,active=i===position;
+    const y=143+i*66,active=i===position;
     if(active)svg(`<rect x="14" y="${y-49}" width="776" height="66" rx="8" fill="var(--accent)" opacity=".07"/>`);
-    arrow(`M${x(a)} ${y} H${x(b)}`,null,0,0,active,reply);
-    point((x(a)+x(b))/2,y-24,name,()=>jump(i),active,`${pad(i+1)}　${name}`,'padding:6px;font:600 16px Consolas,monospace').title=`L${line}`;
+    const self=a===b;
+    arrow(self?`M${x(a)} ${y-5} h188 v14 h-188`:`M${x(a)} ${y} H${x(b)}`,null,0,0,active,reply);
+    point(self?x(a)+94:(x(a)+x(b))/2,y-25,name,()=>jump(i),active,`${pad(i+1)}　${name}`,'padding:6px;font:600 16px Consolas,monospace').title=`L${line}`;
   });
   sourcePanel('config.mjs',code(mode),steps.map(s=>s[2]),position,jump,`${actors[from]} → ${actors[to]}  ·  ${label}`,detail);
 }
