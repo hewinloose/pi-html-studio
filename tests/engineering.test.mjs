@@ -9,18 +9,23 @@ const diagrams=[
   ['sequence','时序图','Sequence diagram','生命线'],
   ['workflow','审批流程图','Approval workflow','退回'],
   ['lifecycle','状态生命周期图','State lifecycle','终态'],
-  ['timeline','工程时间线','Engineering timeline','时区']
+  ['timeline','工程时间线','Engineering timeline','时区'],
+  ['source-fsm','代码状态机','Code State Machine','事件'],
+  ['source-sequence','代码时序图','Code Sequence Diagram','await'],
+  ['source-flow','代码流程图','Code Flowchart','提前返回']
 ];
 test('engineering templates are searchable in both languages and provide distinct offline design rules',async()=>{
   const find=query=>execute({action:'search',query});
-  assert.equal((await find('')).total,86);
-  assert.equal((await find('工程图 Archify')).total,5);
+  assert.equal((await find('')).total,89);
+  assert.equal((await find('工程图 Archify')).total,8);
+  assert.equal((await find('源码 工程图')).total,3);
   for(const [key,zh,en,concept] of diagrams){
     const id='diagram-'+key;
     for(const query of [zh,en])assert.equal((await find(query)).results[0].id,id);
     const rules=await execute({action:'get',id});
     assert.equal(rules.category,'diagram');
     assert.ok(rules.body.includes(concept));
+    if(key.startsWith('source-'))assert.match(rules.body,/源码行/);
     assert.match(rules.workflow,/交互/);
     assert.match(rules.shared,/离线/);
     assert.match(rules.shared,/键盘/);
@@ -63,7 +68,7 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   const button=(root,name)=>root.getByRole('button',{name,exact:true});
   await button(page,'工程 / 开发').click();
   await page.getByRole('combobox').selectOption({label:'工程图'});
-  assert.equal(await page.locator('article').count(),5);
+  assert.equal(await page.locator('article').count(),8);
   const frame=page.frameLocator('.hs-preview iframe');
   const pick=name=>button(frame,name);
   const info=()=>frame.locator('aside').innerText();
@@ -108,5 +113,50 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   assert.equal(await pick('指标恢复').evaluate(el=>el===document.activeElement),true);
   assert.equal(await pick('开始发布').count(),0);
   await pick('全部').click();await pick('开始发布').click();assert.match(await info(),/10:00/);
+  const activeLine=()=>frame.locator('aside button[aria-pressed=true]').innerText();
+  await open(5);
+  await pick('启动').click();assert.match(await activeLine(),/start: 'running'/);
+  await pick('失败').click();
+  assert.match(await info(),/running → failed/);
+  assert.match(await activeLine(),/reject: 'failed'/);
+  await frame.locator('aside button').filter({hasText:'cancel:'}).click();
+  assert.equal(await pick('cancelled').getAttribute('aria-pressed'),'true');
+  await pick('done').click();assert.match(await activeLine(),/done:/);
+  assert.equal(await pick('重试').isEnabled(),true);
+  await frame.locator('aside button').filter({hasText:'failed:'}).press('Enter');
+  assert.equal(await pick('failed').getAttribute('aria-pressed'),'true');
+  await frame.locator('aside button').filter({hasText:'retry:'}).click();
+  assert.equal(await pick('running').getAttribute('aria-pressed'),'true');
+  assert.equal(await pick('failed').getAttribute('aria-current'),'step');
+  await pick('重试').press('Enter');assert.match(await activeLine(),/retry: 'running'/);
+  assert.equal(await pick('完成').evaluate(el=>el===document.activeElement),true);
+  await pick('完成').press('Enter');assert.match(await activeLine(),/resolve: 'done'/);
+  assert.equal(await pick('重置').evaluate(el=>el===document.activeElement),true);
+  assert.match(await info(),/running → done/);
+  assert.equal(await pick('重试').count(),0);
+  await pick('重置').click();await pick('启动').click();await pick('取消').click();
+  assert.match(await info(),/running → cancelled/);
+  assert.match(await activeLine(),/cancel: 'cancelled'/);
+  assert.equal(await frame.locator('aside').evaluate(el=>el.scrollHeight<=el.clientHeight),true);
+  await open(6);
+  await pick('下一步').click();assert.match(await activeLine(),/await readText/);
+  await frame.locator('aside button').filter({hasText:'await readText'}).click();
+  assert.equal(await pick('resolve(text)').getAttribute('aria-pressed'),'true');
+  await pick('读取失败').click();assert.equal(await pick('parse(text)').count(),0);
+  await pick('reject(Error)').click();assert.match(await activeLine(),/await readText/);
+  assert.match(await info(),/throw new Error/);
+  await pick('解析失败').click();await pick('throw SyntaxError').click();
+  assert.doesNotMatch(await info(),/throw new Error/);
+  assert.match(await activeLine(),/JSON.parse/);
+  await pick('下一步').click();assert.match(await activeLine(),/return defaults/);
+  await open(7);
+  const sourceRow=text=>frame.locator('aside button').filter({hasText:text});
+  await sourceRow('if (n').click();assert.match(await info(),/n = 3/);
+  await sourceRow('if (n').press('Enter');assert.match(await info(),/n = 8/);
+  await pick('返回偶数').click();assert.match(await activeLine(),/return n;/);assert.match(await info(),/结果：8/);
+  await pick('全为奇数').click();assert.equal(await pick('返回偶数').isDisabled(),true);
+  await pick('空数组').click();assert.equal(await sourceRow('if (n').count(),0);
+  await pick('返回空值').click();assert.match(await activeLine(),/return null/);
+  assert.equal(await pick('下一步').isDisabled(),true);
   assert.deepEqual(errors,[]);
 });

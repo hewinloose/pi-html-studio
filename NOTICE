@@ -1,4 +1,4 @@
-PI HTML Studio 0.4.0
+PI HTML Studio 0.5.0
 
 Contains adapted material from HTML Anything by nexu-io and its contributors,
 https://github.com/nexu-io/openmotion/tree/975fb3bcb98f1777781fb4c738902d36e32c8c46
@@ -18,6 +18,6 @@ No endorsement by the upstream authors is implied.
 React is provided by PI-Desktop. For the licenses of embedded Chart.js,
 @kurkle/color and generated Tailwind CSS, see assets/THIRD-PARTY-NOTICES.txt.
 
-The five local engineering diagrams are independent examples and design rules
+The eight local engineering diagrams are independent examples and design rules
 inspired by the interactive exploration patterns of Archify (Apache-2.0),
 https://github.com/tt-a1i/archify. No Archify runtime or assets are bundled.

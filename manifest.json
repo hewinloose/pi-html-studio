@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "local.html-studio",
   "name": "PI HTML Studio",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "engines": { "piDesktop": ">=0.24.0" },
-  "description": "在本机浏览器浏览 86 套设计模板（含交互式工程图），选中后将制作指令填回当前会话。",
+  "description": "在本机浏览器浏览 89 套设计模板（含代码与工程图），选中后将制作指令填回当前会话。",
   "main": "main.js",
   "renderer": "renderer/index.mjs",
   "rendererActions": ["plugin.call", "composer.insertText"],
@@ -14,7 +14,7 @@
   "contributes": {
     "agentTools": [{
       "name": "html_studio_templates",
-      "description": "PI HTML Studio 设计模板库：search 按用途、名称或标签查找 HTML 工程图、幻灯片、财报、海报、简历、网页、分镜等，get 按准确 ID 读取一套设计规则及保存预览指引。Read-only; search by keyword or get one HTML design template by ID. Does not create files.",
+      "description": "PI HTML Studio 设计模板库：search 按用途、名称或标签查找 HTML 工程图（含源码联动的状态机、时序图、流程图）、幻灯片、财报、海报、简历、网页、分镜等，get 按准确 ID 读取一套设计规则及保存预览指引。Read-only; search by keyword or get one HTML design template by ID. Does not create files.",
       "risk": "low",
       "planSafeActions": ["search", "get"],
       "schema": {

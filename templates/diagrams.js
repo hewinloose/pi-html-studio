@@ -1,6 +1,28 @@
 'use strict';
 // Local additions stay separate from the pinned OpenMotion import and its checksums.
+const sourceGuide=`左侧绘图，右侧用带行号的深色等宽源码面板。把每个可探索对象绑定到源码行，点图定位代码，点可用行反查图中步骤，显示当前变量或状态。以用户提供的源码为准，保留文件名、符号与条件；只有片段时标注片段行号。缺少代码时先询问或明确标注示例。只展示转义后的文本，不执行用户代码。区分静态推演和实测轨迹。`;
 const definitions=[
+  {
+    id:'diagram-source-fsm',zh:'代码状态机',en:'Code State Machine',emoji:'⚙️',name:'代码状态机 · 异步任务重试',
+    tags:['源码','代码状态机图','有限状态机','状态转换','任务调度','JavaScript','reducer','FSM','retry'],
+    tagline:'从事件追到 reducer，区分当前状态与正在查看的状态',
+    description:'模拟任务启动、失败、重试、取消和完成，定位 JavaScript 转换表中的对应分支。',
+    body:`${sourceGuide}\n提取初始值、事件、守卫条件、目标状态及未匹配时的默认行为。用有向图表现转换表，高亮当前状态和合法事件；终态与重试回路须可辨。点节点或规则行只检查，不改变模拟状态。触发事件才更新状态、活动边、代码和操作历史，支持重置。`
+  },
+  {
+    id:'diagram-source-sequence',zh:'代码时序图',en:'Code Sequence Diagram',emoji:'↔️',name:'代码时序图 · async / await',
+    tags:['源码','函数调用','异步调用','调用链','异常处理','代码序列图','JavaScript','async','await','Promise'],
+    tagline:'沿函数调用和返回逐步查看，切换成功与异常路径',
+    description:'跟踪配置加载函数的异步读取、JSON 解析与异常回退，对照 await 和 catch 所在行。',
+    body:`${sourceGuide}\n以函数或模块为参与者画生命线。按发生顺序列出调用、await 等待、Promise 完成或拒绝、同步抛错、捕获及返回值，实线调用、虚线返回。分开成功和错误轨迹；逐步查看和反向定位时保留分支，同一行多条消息可循环选择。`
+  },
+  {
+    id:'diagram-source-flow',zh:'代码流程图',en:'Code Flowchart',emoji:'🔀',name:'代码流程图 · 循环与提前返回',
+    tags:['源码','代码控制流','控制流图','函数流程图','循环','条件分支','算法','JavaScript','CFG','control flow'],
+    tagline:'换一组输入，观察循环次数和 return 出口',
+    description:'用查找首个偶数的函数演示 continue、循环回边、提前返回与空数组兜底。',
+    body:`${sourceGuide}\n将函数拆为入口、条件、循环体、continue 或 break、提前返回与最终出口，标出真、假及回边。给出可切换的输入案例和实际经过的步骤。逐步同步变量、条件结果、返回值和高亮边；同一源码行多次执行时可在各次访问间切换，未执行行不得计入轨迹。`
+  },
   {
     id:'diagram-architecture',zh:'系统架构图',en:'System Architecture',emoji:'🧩',name:'订单平台 · 系统架构图',
     tags:['系统架构','架构图','拓扑图','组件依赖','微服务','服务地图','topology','dependencies'],

@@ -26,6 +26,16 @@ aside p{line-height:1.7;color:var(--muted);overflow-wrap:anywhere}h3{font-size:1
 .line{font-size:16px;margin:8px 0;display:flex;align-items:baseline;gap:10px}.line b{font:600 15px Consolas,monospace;color:var(--accent)}
 .note{margin-top:18px;background:var(--soft);color:var(--accent);border-radius:9px;padding:12px 14px;font-weight:600;line-height:1.6}
 footer{height:58px;color:var(--muted);font-size:15px}footer span:last-child{margin-left:auto;font:14px Consolas,monospace;letter-spacing:1px}
+.source main{grid-template-columns:806px 542px}.source #lines{width:804px}
+.source aside{background:#14223a;color:#edf4ff;padding:18px 0;border:0}.source aside h2{font:600 19px Consolas,monospace;margin:0 20px 13px;display:flex;justify-content:space-between}
+.source aside small{color:#9cbedf}.source aside p{color:#c6d6ea;margin:8px 21px;line-height:1.5}
+.source aside strong{display:block;margin:16px 20px 9px;color:#94f0d6;font:600 17px/1.4 Consolas,'Microsoft YaHei',monospace}
+.src-line{font:17px/27px Consolas,monospace;white-space:pre;display:block;width:100%;text-align:left;padding:0 14px;color:#dceaff;background:transparent;border:0;border-radius:0}
+aside.compact .src-line{line-height:22px}
+.src-line::before{content:attr(data-line);display:inline-block;width:34px;color:#829ab8;font-size:14px;line-height:1}
+button.src-line:hover:not(:disabled),button.src-line:focus-visible{color:white;background:#314865;box-shadow:none;outline-color:#9cbedf;outline-offset:-2px}
+button.src-line[aria-pressed=true]::before{color:white}.src-line span{color:#92e8dc}.src-line[aria-pressed=true] span{color:white}
+.source article .node{font-family:Consolas,'Microsoft YaHei',monospace}.source [aria-current=step]{outline:3px solid var(--accent);outline-offset:4px}
 </style>
 </head>
 <body>
@@ -90,6 +100,32 @@ function arrow(d,label,x,y,lit=false,dashed=false,color=lit?'var(--accent)':'#81
   const id='tip'+lines.childElementCount;
   svg(`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="${color}" d="M0 0L10 5L0 10Z"/></marker></defs><path d="${d}" stroke="${color}" fill="none" stroke-width="${lit?3.5:2.4}" stroke-linejoin="round" stroke-dasharray="${dashed?'7 5':'none'}" marker-end="url(#${id})"/>`);
   if(label)text(x,y,label,lit?color:'#506784');
+}
+// Linked source is inert text. Repeated clicks cycle through visits to the same line.
+function sourcePanel(file,code,visits,position,jump,status,detail){
+  document.body.classList.add('source');
+  const title=document.createElement('h2'),badge=document.createElement('small');
+  badge.textContent=`JavaScript · L${visits[position]}`;
+  title.append(file,badge);panel.append(title);
+  const rows=code.split('\n');
+  panel.classList.toggle('compact',rows.length>15);
+  rows.forEach((line,i)=>{
+    const n=i+1,first=visits.indexOf(n),active=visits[position]===n;
+    const row=document.createElement(first<0?'div':'button');
+    row.className='src-line';row.dataset.line=pad(n);
+    for(const token of line.split(/(\b(?:const|let|return|if|for|of|continue|function|async|await|try|catch|null)\b)/g)){
+      const part=document.createElement(/^[a-z]+$/.test(token)?'span':'code');
+      part.style.font='inherit';part.textContent=token;row.append(part);
+    }
+    if(first>=0){
+      row.setAttribute('aria-label',`第 ${n} 行 ${line.trim()}`);
+      row.setAttribute('aria-pressed',active);
+      row.onclick=()=>{const next=visits.indexOf(n,position+1);jump(next<0?first:next)};
+    }
+    panel.append(row);
+  });
+  const summary=document.createElement('strong'),description=document.createElement('p');
+  summary.textContent=status;description.textContent=detail;panel.append(summary,description);
 }
 /*DIAGRAM*/
 </script>

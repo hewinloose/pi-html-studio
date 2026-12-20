@@ -35,6 +35,11 @@ test('/html opens the gallery, pastes one draft into the CLI and stops on shutdo
   await page.locator('.hs-primary').click();await page.getByRole('status').waitFor();
   assert.equal(pasted.length,2);
   assert.match(pasted[1],/\bhtml_studio_templates .*diagram-workflow/);
+  await handler('',ctx);await page.goto(url);
+  await input.fill('代码流程图');await input.press('Enter');
+  await page.locator('.hs-primary').click();await page.getByRole('status').waitFor();
+  assert.equal(pasted.length,3);
+  assert.match(pasted[2],/\bhtml_studio_templates .*diagram-source-flow/);
   await shutdown();
   await assert.rejects(fetch(url));
 });

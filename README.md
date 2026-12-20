@@ -1,11 +1,11 @@
-# PI HTML Studio 0.4.0
+# PI HTML Studio 0.5.0
 
-PI-Desktop 与 Pi CLI 共用一套本机浏览器图库，包含 86 套模板、14 个分类。保留 HTML Anything（OpenMotion `legacy`）的 81 套模板，另有 5 套本地交互工程图。无需另外启动 Web 服务或安装前端依赖。
+PI-Desktop 与 Pi CLI 共用一套本机浏览器图库，包含 89 套模板、14 个分类。保留 HTML Anything（OpenMotion `legacy`）的 81 套模板，另有 8 套本地交互工程图。无需另外启动 Web 服务或安装前端依赖。
 
 ## PI-Desktop
 
-1. 在 PI-Desktop 0.24.0 或更高版本的插件页，从文件安装 `dist/local.html-studio-0.4.0.piplug`，或加载包含 `manifest.json` 的开发目录。两者选其一。
-2. **从内嵌图库旧版升级请重新加载目录或安装新版并授权**，热重载不能授予新增的 `shell.openExternal`（调用系统默认浏览器）。另有 `renderer.extension`（输入框按钮及回填）和 `agent.tool.register`（只读模板工具）。0.4.0 相比 0.3.0 没有新增权限。
+1. 在 PI-Desktop 0.24.0 或更高版本的插件页，从文件安装 `dist/local.html-studio-0.5.0.piplug`，或加载包含 `manifest.json` 的开发目录。两者选其一。
+2. **从内嵌图库旧版升级请重新加载目录或安装新版并授权**，热重载不能授予新增的 `shell.openExternal`（调用系统默认浏览器）。另有 `renderer.extension`（输入框按钮及回填）和 `agent.tool.register`（只读模板工具）。0.5.0 相比 0.4.0 没有新增权限。
 3. 在本地 Agent 会话点击输入框左侧的**叠层图标**「设计模板」。浏览器页面沿用启动时的 Desktop 语言和深浅主题，不再显示内嵌图库弹窗。
 
 ## Pi CLI
@@ -31,8 +31,13 @@ pi install .         # 或持久安装本目录；之后重新启动 pi
 
 选择类型「工程图」或搜索 `Archify`，打开卡片后直接操作图内按钮。图中使用示例数据；「使用模板」回填的是模板 ID，不会带入当前预览步骤。请在发送前补充自己的组件、规则或事件记录。
 
+在「工程图」中搜「代码」或「源码」可单独查看三套 JavaScript 示例。点图定位源码行，点可交互的行反查图；同一行执行多次时，重复点击即可轮换。预览是内置示例推演，不会自动读取或运行项目代码。使用模板后可在会话中指定自己的文件和函数，例如「根据 `src/tasks.ts` 的 `reduce` 画代码状态机，标出失败和取消路径」。
+
 | 模板 | 示例与交互 |
 | --- | --- |
+| 代码状态机 `diagram-source-fsm` | 对照任务 reducer 的状态表，触发启动、失败、重试、完成和取消。 |
+| 代码时序图 `diagram-source-sequence` | 逐步查看异步配置加载的调用与返回，区分读取失败和 JSON 解析异常。 |
+| 代码流程图 `diagram-source-flow` | 跟踪 `firstEven` 的循环、跳过和提前返回，切换命中、全奇数和空数组。 |
 | 系统架构图 `diagram-architecture` | 点选订单平台组件，查看直接连接、所有上游或下游。 |
 | 时序图 `diagram-sequence` | 对比缓存命中与回源，单步查看消息或聚焦参与者。 |
 | 审批流程图 `diagram-workflow` | 切换小额直批、大额会签、退回补正、部门驳回和财务驳回，查看经办人与路径。 |
@@ -62,7 +67,7 @@ npm run examples  # 仅更新 HTML 示例、画廊元数据和第三方声明
 # npm run refresh  # 全量导入规则和示例，并重建旧版截图
 ```
 
-`import` 和 `examples` 只处理 OpenMotion 的 81 套模板。`templates/diagrams.js` 单独维护 5 套本地规则和元数据，图库按 ID 将 `gallery/diagrams/` 下的画布与对应脚本组合成自包含 HTML。刷新上游资源不会覆盖本地工程图。
+`import` 和 `examples` 只处理 OpenMotion 的 81 套模板。`templates/diagrams.js` 单独维护 8 套本地规则和元数据，图库按 ID 将 `gallery/diagrams/` 下的画布与对应脚本组合成自包含 HTML。刷新上游资源不会覆盖本地工程图。
 
 `examples` 通过 Git 读取固定提交并校验每份示例的 SHA-256，编译 Tailwind、内联 Chart.js、移除远程资源，生成 `assets/examples.json`、`assets/sample-meta.mjs` 和 `assets/THIRD-PARTY-NOTICES.txt`。图库不再读取旧版截图。测试在模拟宿主和真实 Chrome 中运行，不调用模型；不等同于在真实 PI 实例中安装、授权和生成。
 
