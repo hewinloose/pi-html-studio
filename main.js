@@ -20,11 +20,12 @@ async function onRendererCall(method,args){
       open:url=>pi.shell.openExternal(url),
       select:(item,zh)=>new Promise((resolve,reject)=>{
         if(current!==session)return reject(Error('Gallery replaced'));
+        const deadline=Date.now()+15000;
         const timer=setTimeout(()=>{
           session.pending=null;
           reject(Error('Composer unavailable'));
         },15000);
-        session.pending={id:randomUUID(),text:instruction(item,zh,true),
+        session.pending={id:randomUUID(),deadline,text:instruction(item,zh,true),
           resolve(){clearTimeout(timer);resolve()},reject(error){clearTimeout(timer);reject(error)}};
       })
     });
@@ -36,7 +37,7 @@ async function onRendererCall(method,args){
   if(method==='takeSelection'){
     if(!pending||pending.taken)return {};
     pending.taken=true;
-    return {id:pending.id,text:pending.text};
+    return {id:pending.id,text:pending.text,expiresAt:Math.min(current.gallery.expiresAt,pending.deadline)};
   }
   if(method==='finishSelection'&&pending&&pending.id===args.id){
     current.pending=null;

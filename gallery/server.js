@@ -44,10 +44,11 @@ async function openGallery({open, select, zh=true, dark=false}) {
   });
   server.unref();
   origin=`http://127.0.0.1:${server.address().port}`;
-  timer=setTimeout(close,20*60*1000).unref();
+  const lifetime=20*60*1000,expiresAt=Date.now()+lifetime;
+  timer=setTimeout(close,lifetime).unref();
   const url=`${origin}${root}gallery/index.html?lang=${zh?'zh':'en'}&theme=${dark?'dark':'light'}`;
   try {await open(url)} catch(error){close();throw error}
-  return {close,get active(){return server.listening}};
+  return {close,expiresAt,get active(){return server.listening&&Date.now()<expiresAt}};
 }
 function instruction(item,zh,desktop=false){
   const tool=desktop?'plugin_local_html_studio_html_studio_templates':'html_studio_templates';

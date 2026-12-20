@@ -20,6 +20,17 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   const errors=[];
   for(const p of [desktop,page]){p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000)}
   await desktop.exposeFunction('rendererCall',plugin.onRendererCall);
+  await desktop.evaluate(()=>{
+    const call=window.rendererCall;
+    window.rendererCall=async(method,args)=>{
+      const result=await call(method,args);
+      if(method==='takeSelection'&&result.id&&window.expireNext){
+        window.expireNext=false;
+        return {...result,expiresAt:Date.now()-1};
+      }
+      return result;
+    };
+  });
   await desktop.setContent('<html lang="zh-CN" data-theme="light"><body><main class="chat-surface"><section data-session-pane="alpha" data-visible="true"></section><div id="toolbar"></div></main></body></html>');
   await desktop.addScriptTag({content:bundle.outputFiles[0].text});
   const button=name=>page.getByRole('button',{name,exact:true});
@@ -34,6 +45,9 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   }
   const dialog=page.getByRole('main');
   const field=page.getByRole('searchbox');
+  await desktop.evaluate(()=>document.querySelector('main').setAttribute('aria-busy','true'));
+  await desktop.locator('button:disabled').waitFor();
+  await desktop.evaluate(()=>document.querySelector('main').removeAttribute('aria-busy'));
   await open(); await field.waitFor();
   assert.equal(await dialog.locator('img').count(),13);
   await button('全部').click();
@@ -64,7 +78,12 @@ test('composer gallery in a simulated host: pick, guard, insert, retrieve, previ
   assert.equal(await field.evaluate(el=>document.activeElement===el),true);
   await dialog.locator('img').first().click();await button('返回').click();
   assert.equal(await field.evaluate(el=>document.activeElement===el),true);
+  await desktop.evaluate(()=>window.expireNext=true);
+  await field.press('Enter');await button('使用模板').click();
+  await desktop.waitForFunction(()=>window.expireNext===false);
+  assert.equal(await desktop.evaluate(()=>host.calls.length),0);
   await desktop.evaluate(()=>document.querySelector('section').dataset.sessionPane='beta');
+  await page.getByRole('alert').waitFor();await button('返回').click();
   await field.fill('Swiss International');await field.press('Enter');await button('使用模板').click();
   await page.getByRole('alert').waitFor();
   assert.equal(await desktop.evaluate(()=>host.calls.length),0);

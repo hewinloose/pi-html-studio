@@ -58,6 +58,7 @@ function back(){
 async function insert(){
   if(pending||used)return;
   pending=true;
+  $('.hs-head button').disabled=true;
   const action=$('.hs-primary');action.disabled=true;
   const message=footer.firstChild;
   message.removeAttribute('role');message.textContent=txt('正在插入…','Inserting…');
@@ -69,7 +70,7 @@ async function insert(){
   } catch {
     action.disabled=false;message.setAttribute('role','alert');
     message.textContent=txt('插入失败，请重试。如果会话已切换或页面过期，请从 PI 重新打开。','Could not insert. Retry or reopen the gallery from PI if the session changed or expired.');
-  } finally {pending=false}
+  } finally {pending=false;$('.hs-head button').disabled=false}
 }
 function view(t){
   selected=t;library.hidden=true;detail.hidden=false;
