@@ -1,4 +1,4 @@
-PI HTML Studio 0.1.0
+PI HTML Studio 0.3.0
 
 Contains adapted material from HTML Anything by nexu-io and its contributors,
 https://github.com/nexu-io/openmotion/tree/975fb3bcb98f1777781fb4c738902d36e32c8c46
@@ -6,10 +6,14 @@ under the Apache License, Version 2.0 (see LICENSE).
 
 Changes: normalized template metadata and packaged design instructions from
 next/src/lib/templates/skills, adapted the shared.ts design directives for PI
-file and preview tools, generated offline raster previews from example.html
-with scripts disabled and local styling, and substituted labeled illustrations
-where needed. See templates/library.json for per-template source links,
-example fingerprints, and original inspiration references (credit/reference).
+file and preview tools, and adapted the SamplesGallery and TemplatePicker UI
+for a standalone local browser. Offline previews use modified example.html
+files with local styles, system fonts, embedded charts, a shared slide pager
+and sandboxed scripts. FlowAI is a local example based on the template rules
+because the upstream wrapper references a missing HTML asset. Legacy raster
+previews and illustrations are not used by this gallery. See templates/library.json
+for per-template links, fingerprints and inspiration references (credit/reference).
 No endorsement by the upstream authors is implied.
 
-React is provided by PI-Desktop. Development dependencies are not bundled.
+React is provided by PI-Desktop. For the licenses of embedded Chart.js,
+@kurkle/color and generated Tailwind CSS, see assets/THIRD-PARTY-NOTICES.txt.

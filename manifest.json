@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "local.html-studio",
   "name": "PI HTML Studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": { "piDesktop": ">=0.24.0" },
   "description": "在本机浏览器浏览 81 套设计模板，选中后将制作指令填回当前会话。",
   "main": "main.js",

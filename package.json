@@ -1,18 +1,24 @@
 {
   "name": "pi-html-studio",
-  "version": "0.2.0",
-  "pi": { "extensions": ["./cli.js"] },
+  "version": "0.3.0",
+  "pi": {
+    "extensions": [
+      "./cli.js"
+    ]
+  },
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
     "import": "node scripts/import-templates.mjs",
     "covers": "node scripts/covers.mjs",
-    "refresh": "npm run import && npm run covers",
+    "examples": "node scripts/examples.mjs",
+    "refresh": "npm run import && npm run examples && npm run covers",
     "test": "node --test tests/*.test.mjs",
     "check": "pi-plugin check .",
     "pack:plugin": "pi-plugin pack ."
   },
   "devDependencies": {
+    "chart.js": "4.4.0",
     "esbuild": "0.27.4",
     "playwright-core": "1.66.0",
     "postcss": "8.5.10",

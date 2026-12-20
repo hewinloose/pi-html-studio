@@ -7,19 +7,21 @@
   <link rel="icon" href="data:,">
   <script type="module" src="./app.mjs"></script>
 </head>
-<body style="margin:0">
-  <main class="hs-overlay">
-    <div class="hs-window">
+<body>
+  <main>
+    <div class="hs-library">
+      <header>
+        <div class="hs-brand"><span>HTML STUDIO</span><h1></h1></div>
+        <input type="search" maxlength="200">
+        <select></select><span class="hs-count" aria-live="polite"></span>
+      </header>
+      <nav></nav>
+      <div class="hs-grid"></div>
+    </div>
+    <div class="hs-detail" hidden>
       <header class="hs-head"></header>
-      <div class="hs-library">
-        <nav></nav>
-        <div class="hs-results">
-          <label class="hs-search"><input type="search" maxlength="200"><span aria-live="polite"></span></label>
-          <div class="hs-grid"></div>
-        </div>
-      </div>
-      <div class="hs-detail" hidden></div>
-      <footer class="hs-footer"></footer>
+      <div class="hs-preview" tabindex="0"></div>
+      <footer></footer>
     </div>
   </main>
 </body>

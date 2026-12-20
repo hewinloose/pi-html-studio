@@ -7,7 +7,8 @@ const {items} = require('../templates/library.json');
 
 // Serve only the gallery's public files, never the project or the agent's rules.
 const files = new Set(['gallery/index.html','gallery/app.mjs','renderer/styles.mjs',
-  'templates/catalog.mjs','templates/search.mjs','assets/covers.mjs','assets/previews.mjs']);
+  'templates/catalog.mjs','templates/search.mjs','assets/sample-meta.mjs']);
+const bridge=readFile(join(__dirname,'frame.js'),'utf8');
 
 async function openGallery({open, select, zh=true, dark=false}) {
   const root=`/${randomUUID()}/`;
@@ -20,6 +21,16 @@ async function openGallery({open, select, zh=true, dark=false}) {
     if(`http://${req.headers.host}`!==origin || !req.url.startsWith(root))return end(404);
     const path=req.url.slice(root.length).split('?')[0];
     try {
+      if(req.method==='GET'&&path.startsWith('preview/')){
+        const id=path.slice('preview/'.length);
+        const {samples,css}=require('../assets/examples.json');
+        if(!Object.hasOwn(samples,id))return end(404);
+        res.setHeader('Content-Type','text/html; charset=utf-8');
+        res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+        const script=await bridge;
+        const html=samples[id].replace('/*PI_UTILITIES*/',()=>css);
+        return end(200,html.replace(/<\/body>/i,()=>`<script>${script}</script></body>`));
+      }
       if(req.method==='GET' && files.has(path)){
         const data=await readFile(join(__dirname,'..',path));
         res.setHeader('Content-Type',path.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8');

@@ -11,6 +11,7 @@ const folder = 'next/src/lib/templates';
 const git = (...args) => execFileSync('git', ['-C', upstream, ...args], {encoding:'utf8'});
 const read = file => git('show', `${revision}:${file}`);
 export const example = id => read(`${folder}/skills/${id}/example.html`);
+export const metadata = id => parse(read(`${folder}/skills/${id}/SKILL.md`)).meta;
 export const hash = text => createHash('sha256').update(text).digest('hex');
 
 export function validate(items) {
