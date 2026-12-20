@@ -57,7 +57,10 @@ function render(draw){
   const active=document.activeElement.getAttribute('aria-label');
   for(const el of [nodes,lines,menu,panel])el.replaceChildren();
   draw();
-  if(active)document.querySelector(`button[aria-label="${CSS.escape(active)}"]:enabled`)?.focus({preventScroll:true});
+  if(active){
+    const same=document.querySelector(`button[aria-label="${CSS.escape(active)}"]:enabled`);
+    (same||nodes.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
+  }
 }
 function control(parent,label,click,pressed,content=label){
   const b=document.createElement('button');

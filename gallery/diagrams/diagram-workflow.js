@@ -11,7 +11,8 @@ const routes=[
   ['大额会签','¥ 28,000 · 预算充足',['apply','review','amount','finance','pass']],
   ['小额直批','¥ 6,800 · 无需加签',['apply','review','amount','pass']],
   ['退回补正','¥ 6,800 · 缺少报价单，补齐后重新提交',['apply','review','fix','apply','review','amount','pass']],
-  ['驳回','¥ 28,000 · 预算不足，流程终止',['apply','review','amount','finance','reject']]
+  ['部门驳回','¥ 6,800 · 需求不成立，流程终止',['apply','review','reject']],
+  ['财务驳回','¥ 28,000 · 预算不足，流程终止',['apply','review','amount','finance','reject']]
 ];
 const links=[
   ['apply','review','提交','M209 284H294',252,261],

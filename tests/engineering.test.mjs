@@ -85,9 +85,12 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await pick('缓存命中').click();assert.equal(await pick('上一步').isDisabled(),true);
   assert.doesNotMatch(await frame.locator('body').innerText(),/SELECT/);
   await pick('Redis').click();assert.match(await info(),/相关消息/);
+  for(let i=0;i<3;i++)await pick('下一步').press('Enter');
+  assert.equal(await pick('200 OK · JSON').evaluate(el=>el===document.activeElement),true);
   await open(2);
   await pick('退回补正').click();assert.match(await info(),/重新提交/);
-  await pick('驳回').click();assert.match(await info(),/流程终止/);
+  await pick('财务驳回').click();assert.match(await info(),/流程终止/);assert.match(await info(),/财务会签/);
+  await pick('部门驳回').click();assert.match(await info(),/流程终止/);assert.doesNotMatch(await info(),/财务会签/);
   await pick('小额直批').click();assert.doesNotMatch(await info(),/财务会签/);
   await open(3);
   await pick('已关闭').click();assert.equal(await pick('认领').isEnabled(),true);
@@ -100,6 +103,9 @@ test('Chrome: explore dependencies, calls, approval paths, legal transitions and
   await open(4);
   await pick('监控').click();await pick('下一事件').click();
   assert.match(await info(),/距上个事件\s*10 分钟/);assert.match(await info(),/UTC\+8/);
+  await pick('指标快照').click();assert.equal(await pick('延迟告警').count(),0);
+  await pick('下一事件').press('Enter');assert.match(await info(),/距上个事件\s*11 分钟/);
+  assert.equal(await pick('指标恢复').evaluate(el=>el===document.activeElement),true);
   assert.equal(await pick('开始发布').count(),0);
   await pick('全部').click();await pick('开始发布').click();assert.match(await info(),/10:00/);
   assert.deepEqual(errors,[]);

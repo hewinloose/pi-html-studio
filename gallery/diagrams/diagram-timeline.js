@@ -14,12 +14,18 @@ const events=[
 const time=m=>'10:'+pad(m);
 const x=m=>174+26*m;
 const y=i=>185+153*i;
-let filter,index;
+let filter,index,sourceFilter;
+function chooseLane(i){filter=i;sourceFilter='';select(0)}
 function select(i){index=i;render(draw)}
 function draw(){
-  const shown=events.filter(([,lane])=>filter===0||lane===filter-1);
+  const shown=events.filter(([,lane,,record])=>(filter===0||lane===filter-1)&&record.startsWith(sourceFilter));
   const [minute,lane,title,source,detail]=shown[index];
-  views(['全部',...lanes],filter,i=>{filter=i;select(0)});
+  views(['全部',...lanes],filter,chooseLane);
+  if(lanes[filter-1]==='监控'){
+    for(const group of ['告警中心','指标快照']){
+      control(menu,group,()=>{sourceFilter=sourceFilter===group?'':group;select(0)},sourceFilter===group);
+    }
+  }
   stepper(index,shown.length,select,'上一事件','下一事件');
   text(65,48,'UTC+8');
   for(let m=0;m<=30;m+=5){
@@ -38,4 +44,4 @@ function draw(){
   });
   panel.innerHTML=`<small>2026-06-18　UTC+8</small><h2>${time(minute)} · ${title}</h2><p>${detail}</p><h3>${lanes[lane]} / 事件来源</h3><p>${source}</p><div class="note">距发布开始　${minute} 分钟<br>距上个事件　${index?minute-shown[index-1][0]+' 分钟':'—'}</div><h3>当前范围 · ${shown.length} 个事件</h3><p>间隔按当前可见事件计算。时间先后不代表因果关系。</p>`;
 }
-setup('05  /  TIMELINE','服务异常 · 事件时间线','按来源筛选事件，点选里程碑核对记录及间隔。','#ad4a11','2026-06-18　UTC+8　　  ●　事件　　  ┆　选中时刻',()=>{filter=0;select(4)});
+setup('05  /  TIMELINE','服务异常 · 事件时间线','按来源筛选事件，点选里程碑核对记录及间隔。','#ad4a11','2026-06-18　UTC+8　　  ●　事件　　  ┆　选中时刻',()=>{filter=0;sourceFilter='';select(4)});
